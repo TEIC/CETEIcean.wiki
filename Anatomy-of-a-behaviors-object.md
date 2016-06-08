@@ -1,4 +1,4 @@
-# The Anatomy of  CETEIcean behaviors
+# CETEIcean behaviors
 
 Behaviors are custom styles, event handlers, and widgets to be added to your TEI elements. CETEIcean has some default behaviors built in, but you can add to, or override those by supplying your own behaviors object via the `addBehaviors` method. A behaviors object looks like this:
 
