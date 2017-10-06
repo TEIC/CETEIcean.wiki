@@ -1,6 +1,7 @@
 # CETEIcean behaviors
 
 Behaviors are custom styles, event handlers, and widgets to be added to your TEI elements. CETEIcean has some default behaviors built in, but you can add to or override those by supplying your own behaviors object via the `addBehaviors` method. A behaviors object looks like this:
+```javascript
     {
       "handlers": {
         "ptr": ["<a href=\"$rw@target\">$@target</a>"],
@@ -18,7 +19,7 @@ Behaviors are custom styles, event handlers, and widgets to be added to your TEI
       }, ...,
       "add": ["`","´"],
     }
-
+```
 It contains a "handlers" object which contains either functions named for the element to be modified or arrays containing content to be inserted before and/or after the element. If an array is supplied, CETEIcean generates a function from it that will serve as a handler. Inside these functions, `this` will be the CETEI object. Handler functions take the element to be modified as a parameter and return an element to be appended to that parameter. They may also return nothing and simply modify the passed element, though in general we recommend "decorating" elements by modifying or adding to their content. If the element already has content, it will either be wrapped in a `<span>` with `display:none` set on it or the new content will be inserted into a Shadow DOM, so the old content will be invisible.
 
 If a one or two element array is supplied instead of a function, the array's contents will be inserted inside the element. If the elements contain no markup, they will be wrapped in an HTML `<span>`. The first array member will be inserted as the first child of the element, and the second (if any) as the last. These "decorators" provide an alternative to using `:before` and `:after` selectors with content in CSS, which cannot be selected, and therefore can't be copied and pasted. 
