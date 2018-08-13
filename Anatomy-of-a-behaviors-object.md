@@ -2,31 +2,51 @@
 
 Behaviors are custom styles, event handlers, and widgets to be added to your TEI elements. CETEIcean has some default behaviors built in, but you can add to or override those by supplying your own behaviors object via the `addBehaviors` method. A behaviors object looks like this:
 ```javascript
-    {
-      "handlers": {
-        "ptr": ["<a href=\"$rw@target\">$@target</a>"],
-        "graphic": function(elt) {
-          let img = new Image();
-          img.src = ceteicean.rw(this.getAttribute("url"));
-          if (this.hasAttribute("width")) {
-            img.width = this.getAttribute("width").replace(/[^.0-9]/g, "");
-          }
-          if (this.hasAttribute("height")) {
-            img.height = this.getAttribute("height").replace(/[^.0-9]/g, "");
-          }
-          return img;
-        }
-      }, ...,
-      "add": ["`","´"],
-    }
+{
+  "namespaces": {
+    "tei": "http://www.tei-c.org/ns/1.0",
+    "teieg": "http://www.tei-c.org/ns/Examples",
+    "rng": "http://relaxng.org/ns/structure/1.0"  
+  },
+  "tei": {
+    "eg": ["<pre>","</pre>"],
+    // inserts a link inside <ptr> using the @target; the link in the
+    // @href is piped through the rw (rewrite) function before insertion
+    "ptr": ["<a href=\"$rw@target\">$@target</a>"],
+    // wraps the content of the <ref> in an HTML link
+    "ref": ["<a href=\"$rw@target\">","</a>"],
+    "graphic": function(elt) {
+      let content = new Image();
+      content.src = this.rw(elt.getAttribute("url")); // "this" is the CETEI object.
+      if (elt.hasAttribute("width")) {
+        content.setAttribute("width",elt.getAttribute("width"));
+      }
+      if (elt.hasAttribute("height")) {
+        content.setAttribute("height",elt.getAttribute("height"));
+      }
+      return content;
+    }, ...,
+    "add": ["`","´"],
+    // Supplies two behavior functions, one will run on <supplied reason="lost"> and the other
+    // on <supplied reason="ommitted">. 
+    "supplied": { 
+      "[reason=lost]": ["[","]"],
+      "[reason=omitted]": ["&lt;","&gt;"]
+     }
+  }
+}
 ```
-It contains a "handlers" object which contains either functions named for the element to be modified or arrays containing content to be inserted before and/or after the element. If an array is supplied, CETEIcean generates a function from it that will serve as a handler. Inside these functions, `this` will be the CETEI object. Handler functions take the element to be modified as a parameter and return an element to be appended to that parameter. They may also return nothing and simply modify the passed element, though in general we recommend "decorating" elements by modifying or adding to their content. If the element already has content, it will either be wrapped in a `<span>` with `display:none` set on it or the new content will be inserted into a Shadow DOM, so the old content will be invisible.
+It contains a "namespaces" object, which defines the namespaces used in the input document, mapping them to prefixes, which will be used as the prefixes in the resulting HTML document. Any element in the a given namespace will be converted by CETEIcean into an HTML Custom Element with a name taken from the prefix, a dash, and the lowercased original element name. Because CETEIcean was created for use with TEI, the TEI namespaces are defaults, and your custom behaviors object need not redefine them. 
+
+The behaviors object may also contain members named for the namespace prefixes. This contains either functions named for the element to be modified, arrays containing content to be inserted before and/or after the element, or objects in which the properties are CSS selectors and the values are functions or arrays. If an array is supplied, CETEIcean generates a function from it that will serve as a handler. If an object is supplied, the first matching selector will dictate which function is applied. Note that because JavaScript object properties do not have intrinsic order, your selectors might not be tested in the order you entered them, so best practice is to have mutually exclusive selectors. Inside all of these functions, `this` will be the CETEI object, so you will always be able to access its built-in functions and properties.
+
+Behavior functions take the element to be modified as a parameter and return an element to be appended to that parameter. They may also return nothing and simply modify the passed element, though in general we recommend avoiding side effect in behavior functions. If the element already has content, it will be wrapped in a `<span>` with an attribute "data-original" and `display:none` set on it, so the old content will be invisible, while the new content returned by the function will be inserted inside the input element.
 
 If a one or two element array is supplied instead of a function, the array's contents will be inserted inside the element. If the elements contain no markup, they will be wrapped in an HTML `<span>`. The first array member will be inserted as the first child of the element, and the second (if any) as the last. These "decorators" provide an alternative to using `:before` and `:after` selectors with content in CSS, which cannot be selected, and therefore can't be copied and pasted. 
 
 In the example above, when a TEI `<ptr>` element is encountered, an HTML `<a href="">` element will be inserted inside it, with the `@target` of the `ptr` as both link text and `@href`. The `@href` text will be piped through CETEIcean's `rw()` function, which rewrites relative URLs (because the context of the TEI source is probably different from that of the display). When a TEI `<add>` element is encountered, its content will be wrapped in "\`" and "´" characters. 
 
-**Note**: If you are using the latest CETEIcean, behavior syntax has changed, and been greatly simplified. The following is an example of the way a behaviors object *used* to work. There is no longer any need to provide fallback methods for browsers that do not support element registration.
+**Note**: If you are using the latest CETEIcean, behavior syntax has changed. The old style relied on a "handlers" object containing the behavior functions. Old-style behaviors objects will still work, for now, and the handler methods will be assumed to be in the TEI namespace. The following is an example of the way a behaviors object *used* to work. There is no longer any need to provide fallback methods for browsers that do not support Custom Elements.
 
     {
       "handlers": {
