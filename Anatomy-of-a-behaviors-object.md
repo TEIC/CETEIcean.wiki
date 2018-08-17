@@ -9,12 +9,15 @@ Behaviors are custom styles, event handlers, and widgets to be added to your TEI
     "rng": "http://relaxng.org/ns/structure/1.0"  
   },
   "tei": {
+    // wraps the content of <eg> in <pre>...</pre> 
     "eg": ["<pre>","</pre>"],
     // inserts a link inside <ptr> using the @target; the link in the
     // @href is piped through the rw (rewrite) function before insertion
     "ptr": ["<a href=\"$rw@target\">$@target</a>"],
     // wraps the content of the <ref> in an HTML link
     "ref": ["<a href=\"$rw@target\">","</a>"],
+    // maps the <graphic> element to a function that returns an <img> with width 
+    // height values taken from the graphic.
     "graphic": function(elt) {
       let content = new Image();
       content.src = this.rw(elt.getAttribute("url")); // "this" is the CETEI object.
@@ -27,8 +30,8 @@ Behaviors are custom styles, event handlers, and widgets to be added to your TEI
       return content;
     }, ...,
     "add": ["`","´"],
-    // Supplies two behavior functions, one will run on <supplied reason="lost"> and the other
-    // on <supplied reason="ommitted">. 
+    // Supplies two behavior functions. One will run on <supplied reason="lost"> and the
+    // other on <supplied reason="ommitted">. 
     "supplied": { 
       "[reason=lost]": ["[","]"],
       "[reason=omitted]": ["&lt;","&gt;"]
@@ -36,9 +39,11 @@ Behaviors are custom styles, event handlers, and widgets to be added to your TEI
   }
 }
 ```
-It contains a "namespaces" object, which defines the namespaces used in the input document, mapping them to prefixes, which will be used as the prefixes in the resulting HTML document. Any element in the a given namespace will be converted by CETEIcean into an HTML Custom Element with a name taken from the prefix, a dash, and the lowercased original element name. Because CETEIcean was created for use with TEI, the TEI namespaces are defaults, and your custom behaviors object need not redefine them. 
+It contains a "namespaces" object, which defines the namespaces used in the input document, mapping them to prefixes, which will be used as the prefixes in the resulting HTML document. Any element in the given namespace will be converted by CETEIcean into an HTML Custom Element with a name taken from the prefix, a dash, and the lowercased original element name (so `<eg xmlns="http://www.tei-c.org/ns/1.0">` above becomes `<tei-eg>`). Because CETEIcean was created for use with TEI, the TEI namespaces are defaults, and your custom behaviors object need not (re)define them. 
 
-The behaviors object may also contain members named for the namespace prefixes. This contains either functions named for the element to be modified, arrays containing content to be inserted before and/or after the element, or objects in which the properties are CSS selectors and the values are functions or arrays. If an array is supplied, CETEIcean generates a function from it that will serve as a handler. If an object is supplied, the first matching selector will dictate which function is applied. Note that because JavaScript object properties do not have intrinsic order, your selectors might not be tested in the order you entered them, so best practice is to have mutually exclusive selectors. Inside all of these functions, `this` will be the CETEI object, so you will always be able to access its built-in functions and properties.
+**Note:** Re-declaring an already-declared prefix will not have any effect. Nor will declaring a new namespace with an existing prefix.
+
+To define mappings of element names to behavior functions, use a property named for the prefix. This property will contain functions named for the element to be modified, arrays containing content to be inserted before and/or after the element, or objects in which the properties are CSS selectors and the values are functions or arrays. If an array is supplied, CETEIcean generates a function from it that will serve as a handler. If an object is supplied, the first matching selector will dictate which function is applied. Note that because JavaScript object properties do not have intrinsic order, your selectors might not be tested in the order you entered them, so best practice is to have mutually exclusive selectors. Inside all of these functions, `this` will be the CETEI object, so you will always be able to access its built-in functions and properties.
 
 Behavior functions take the element to be modified as a parameter and return an element to be appended to that parameter. They may also return nothing and simply modify the passed element, though in general we recommend avoiding side effect in behavior functions. If the element already has content, it will be wrapped in a `<span>` with an attribute "data-original" and `display:none` set on it, so the old content will be invisible, while the new content returned by the function will be inserted inside the input element.
 
