@@ -59,9 +59,20 @@ will result in the output:
   <span>`added´</span>
 </tei-add>
 ```
-In the example above, when a TEI `<ptr>` element is encountered, an HTML `<a href="">` element will be inserted inside it, with the `@target` of the `ptr` as both link text and `@href`. The `@href` text will be piped through CETEIcean's `rw()` function, which rewrites relative URLs (because the context of the TEI source is probably different from that of the display). When a TEI `<add>` element is encountered, its content will be wrapped in "\`" and "´" characters. 
+For a more complex example, consider the `ptr` element. When a TEI `<ptr>` element is encountered, an HTML `<a href="">` element will be inserted inside it, with the `@target` of the `ptr` as both link text and `@href`. The `@href` text will be piped through CETEIcean's `rw()` function, which rewrites relative URLs (because the context of the TEI source is probably different from that of the display). So 
+```js
+"ptr": ["<a href=\"$rw@target\">$@target</a>"]
+```
+will be turned into:
+```html
+<tei-ref target="addBehaviorTest.html" data-origname="ref" data-processed>
+  <span hidden data-original>here</span>
+  <span><a href="http://example.com/test/addBehaviorTest.html">here</a></span>
+</tei-ref>
+```
 
-**Note**: If you are using the latest CETEIcean, behavior syntax has changed. The old style relied on a "handlers" object containing the behavior functions. Old-style behaviors objects will still work, for now, and the handler methods will be assumed to be in the TEI namespace. The following is an example of the way a behaviors object *used* to work. There is no longer any need to provide fallback methods for browsers that do not support Custom Elements.
+### Old behavior syntax
+**Note**: If you have been using an older version of CETEIcean, the behavior syntax has changed. The old style relied on a "handlers" object containing the behavior functions. Old-style behaviors objects will still work, for now, and the handler methods will be assumed to be in the TEI namespace. The following is an example of the way a behaviors object *used* to work. There is no longer any need to provide fallback methods for browsers that do not support Custom Elements.
 
     {
       "handlers": {
