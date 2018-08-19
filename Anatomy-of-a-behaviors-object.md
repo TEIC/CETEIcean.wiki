@@ -45,10 +45,20 @@ It contains a "namespaces" object, which defines the namespaces used in the inpu
 
 To define mappings of element names to behavior functions, use a property named for the prefix. This property will contain functions named for the element to be modified, arrays containing content to be inserted before and/or after the element, or objects in which the properties are CSS selectors and the values are functions or arrays. If an array is supplied, CETEIcean generates a function from it that will serve as a handler. If an object is supplied, the first matching selector will dictate which function is applied. Note that because JavaScript object properties do not have intrinsic order, your selectors might not be tested in the order you entered them, so best practice is to have mutually exclusive selectors. Inside all of these functions, `this` will be the CETEI object, so you will always be able to access its built-in functions and properties.
 
-Behavior functions take the element to be modified as a parameter and return an element to be appended to that parameter. They may also return nothing and simply modify the passed element, though in general we recommend avoiding side effect in behavior functions. If the element already has content, it will be wrapped in a `<span>` with an attribute "data-original" and `display:none` set on it, so the old content will be invisible, while the new content returned by the function will be inserted inside the input element.
+Behavior functions take the element to be modified as a parameter and return an element to be appended to that parameter. They may also return nothing and simply modify the passed element, though we recommend avoiding side effects in behavior functions. If the element already has content, it will be wrapped in a `<span>` with an attribute "data-original" and `display:none` set on it, so the old content will be invisible, while the new content returned by the function will be inserted inside the input element.
 
-If a one or two element array is supplied instead of a function, the array's contents will be inserted inside the element. If the elements contain no markup, they will be wrapped in an HTML `<span>`. The first array member will be inserted as the first child of the element, and the second (if any) as the last. These "decorators" provide an alternative to using `:before` and `:after` selectors with content in CSS, which cannot be selected, and therefore can't be copied and pasted. 
+If a one or two element array is supplied instead of a function, the array's contents will be inserted inside the element. If the elements contain no markup, they will be wrapped in an HTML `<span>`. The first array member will be inserted as the first child of the element, and the second (if any) as the last. The element's original content (if any) will be kept in a hidden `<span>` These "decorators" provide an alternative to using `:before` and `:after` selectors with content in CSS, which cannot be selected, and therefore can't be copied and pasted. For example, 
 
+```js
+"add": ["`","´"]
+```
+will result in the output:
+```html
+<tei-add data-origname="add" data-processed>
+  <span hidden data-original>added</span>
+  <span>`added´</span>
+</tei-add>
+```
 In the example above, when a TEI `<ptr>` element is encountered, an HTML `<a href="">` element will be inserted inside it, with the `@target` of the `ptr` as both link text and `@href`. The `@href` text will be piped through CETEIcean's `rw()` function, which rewrites relative URLs (because the context of the TEI source is probably different from that of the display). When a TEI `<add>` element is encountered, its content will be wrapped in "\`" and "´" characters. 
 
 **Note**: If you are using the latest CETEIcean, behavior syntax has changed. The old style relied on a "handlers" object containing the behavior functions. Old-style behaviors objects will still work, for now, and the handler methods will be assumed to be in the TEI namespace. The following is an example of the way a behaviors object *used* to work. There is no longer any need to provide fallback methods for browsers that do not support Custom Elements.
