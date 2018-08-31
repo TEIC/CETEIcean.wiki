@@ -33,8 +33,8 @@ Behaviors are custom styles, event handlers, and widgets to be added to your TEI
     // Supplies two behavior functions. One will run on <supplied reason="lost"> and the
     // other on <supplied reason="ommitted">. 
     "supplied": [ 
-      ["[reason=lost]": ["[","]"]],
-      ["[reason=omitted]": ["&lt;","&gt;"]]
+      ["[reason=lost]", ["[","]"]],
+      ["[reason=omitted]", ["&lt;","&gt;"]]
      ]
   }
 }
