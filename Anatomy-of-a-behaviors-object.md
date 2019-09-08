@@ -55,6 +55,10 @@ It contains a "namespaces" object, which defines the namespaces used in the inpu
 **Note:** Re-declaring an already-declared prefix will not have any effect. Nor will declaring a new namespace with an existing prefix. If you need to re-use a built-in prefix, like "tei", you have to first unset it, thus:
 
 ```javascript
+let c = new CETEI();
+/* We want to deal with TEI P4, but re-use some existing
+   behaviors (note that they're pretty different and this
+   might not be a good idea in practise. */
 c.unsetNamespace("http://www.tei-c.org/ns/1.0");
 c.addBehaviors({"namespaces":
   {"tei":""},
