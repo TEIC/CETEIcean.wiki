@@ -58,7 +58,7 @@ It contains a "namespaces" object, which defines the namespaces used in the inpu
 let c = new CETEI();
 /* We want to deal with TEI P4, but re-use some existing
    behaviors (note that they're pretty different and this
-   might not be a good idea in practise. */
+   might not be a good idea in practice). */
 c.unsetNamespace("http://www.tei-c.org/ns/1.0");
 c.addBehaviors({"namespaces":
   {"tei":""},
