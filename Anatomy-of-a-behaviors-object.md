@@ -114,5 +114,5 @@ into:
 Elements processed by CETEIcean will acquire a few custom data attributes, 
 1. `data-origname`, which contains the name of the original element, preserving case.
 2. `data-empty`, if the original element was empty (it may now have content, like `<ptr>` above).
-3. `data-processed`, which is an internal flag CETEIcean uses to avoid processing elements repeatedly. CETEIcean provides a method, `copyAndReset(node)`, which attempts to make a "fresh" copy of the node passed in to it, which could (e.g.) be inserted elsewhere in the document. It would be processed at that point. 
+3. `data-processed`, which is an internal flag CETEIcean uses to avoid processing elements repeatedly. CETEIcean provides a method, `copyAndReset(node)`, which attempts to make a "fresh" copy of the node passed in to it, which could (e.g.) be inserted elsewhere in the document. It would be processed at that point. Processed elements can be cloned as normal. `copyAndReset(node)` is intended for the case where the copied node should behave differently from its original, e.g., because it has been inserted into a different context.
 4. If the element has a default namespace declaration, it will acquire a `data-xmlns` attribute preserving that. Namespace declarations with prefixes should be passed through as-is.
