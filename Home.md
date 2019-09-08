@@ -1,1 +1,3 @@
-Welcome to the CETEIcean wiki!
+Welcome to the CETEIcean wiki! 
+
+* [Behaviors](Anatomy-of-a-behaviors-object) documentation
