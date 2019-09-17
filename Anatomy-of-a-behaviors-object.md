@@ -1,5 +1,7 @@
 # CETEIcean behaviors
 
+(See the [Behaviors Cookbook](Behaviors-Cookbook) page for more examples)
+
 Behaviors are custom styles, event handlers, and widgets to be added to your TEI elements. CETEIcean has some default behaviors built in, but you can add to or override those by supplying your own behaviors object via the `addBehaviors` method or one-by-one with the `addBehavior` method. A behavior is a function that takes the element to be modified as a parameter and (usually) returns a node that will visually replace the content of that element. If content is returned, the element's original content is retained, but hidden.
 
 A behaviors object looks like (e.g.) this:
