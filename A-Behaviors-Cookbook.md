@@ -40,7 +40,7 @@ Looks at the level of the `<div>` and produces the right HTML header type
 }
 ```
 ## Turn persName tags with `@ref` attributes into links
-(ignore `<persName>`s without `@ref`
+(ignore `<persName>`s without `@ref`)
 ```js
 "persName": [
   ["[ref]", ["<a href=\"$rw@ref\" target=\"_blank\">","</a>"]]
