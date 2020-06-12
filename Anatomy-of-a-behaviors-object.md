@@ -44,7 +44,39 @@ A behaviors object looks like (e.g.) this:
   }
 }
 ```
-It contains a "namespaces" object, which defines the namespaces used in the input document, mapping them to prefixes, which will be used as the prefixes in the resulting HTML document. Any element in the given namespace will be converted by CETEIcean into an HTML Custom Element with a name taken from the prefix, a dash, and the lowercased original element name (so `<eg xmlns="http://www.tei-c.org/ns/1.0">` above becomes `<tei-eg>`). Because CETEIcean was created for use with TEI, the TEI namespaces are defaults, and your custom behaviors object need not (re)define them. If you're dealing with a source that lacks namespaces, then you can map a prefix to the empty string, e.g.: 
+It contains a "namespaces" object, which defines the namespaces used in the input document, mapping them to prefixes, which will be used as the prefixes in the resulting HTML document. Any element in the given namespace will be converted by CETEIcean into an HTML Custom Element with a name taken from the prefix, a dash, and the lowercased original element name (so `<eg xmlns="http://www.tei-c.org/ns/1.0">` above becomes `<tei-eg>`). 
+
+For reference, here is an example of how to set up your own behaviors object and add it to a page (from the [addBehaviorTest example](http://teic.github.io/CETEIcean/addBehaviorTest.html)):
+```html
+    <script src="../js/CETEI.js"></script>
+    <script>
+      var c = new CETEI();
+      c.addBehaviors({"tei":{
+        // Overrides the default ptr behavior, displaying a short link
+        "ptr": function(elt) {
+          var link = document.createElement("a");
+          link.innerHTML = elt.getAttribute("target").replace(/https?:\/\/([^\/]+)\/.*/, "$1");
+          link.href = elt.getAttribute("target");
+          return link;
+        },
+        // Adds a new handler for <term>, wrapping it in an HTML <b>
+        // Note that you could just do `term: ["<b>","</b>"]` instead.
+        "term": function(elt) {
+            var b = document.createElement("b");
+            b.innerHTML = elt.innerHTML;
+            return b;
+        },
+        // Inserts the first array element before tei:add, and the second, after.
+        "add": ["`","´"]
+      }});
+      c.getHTML5('testTEI.xml', function(data) {
+        document.getElementById("TEI").innerHTML = "";
+        document.getElementById("TEI").appendChild(data);
+      });
+    </script>
+```
+
+Because CETEIcean was created for use with TEI, the TEI namespaces are defaults, and your custom behaviors object need not (re)define them. If you're dealing with a source that lacks namespaces, then you can map a prefix to the empty string, e.g.: 
 
 ```javascript
 {
