@@ -4,7 +4,7 @@ Looks at the level of the `<div>` and produces the right HTML header type
 ```js
 "head": function(e) {
   let level = document.evaluate("count(ancestor::tei-div)", e, null, XPathResult.NUMBER_TYPE, null);
-  let result = document.createElement("h" + level.numberValue>7?7:level.numberValue);
+  let result = document.createElement("h" + level.numberValue>6?6:level.numberValue);
   for (let n of Array.from(e.childNodes)) {
     result.appendChild(n.cloneNode());
   }
