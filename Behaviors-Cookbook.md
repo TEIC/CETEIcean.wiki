@@ -80,6 +80,7 @@ elements with their HTML equivalents.
     }
     cell.parentElement.replaceChild(td, cell);
   }
+  this.hideContent(elt, true);
   elt.appendChild(table);
 }
 ```
